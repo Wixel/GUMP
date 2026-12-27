@@ -971,6 +971,10 @@ class GUMP
     {
         foreach ($filterset as $field => $filters) {
             if (!array_key_exists($field, $input)) {
+                $parts = explode('.', $field, 2);
+                if (isset($parts[1]) && is_array($input[$parts[0]] ?? null)) {
+                    $input[$parts[0]] = $this->filter($input[$parts[0]], [$parts[1] => $filters]);
+                }
                 continue;
             }
 
