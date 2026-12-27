@@ -84,6 +84,27 @@ class FilterTest extends BaseTestCase
         ]);
     }
 
+    public function testNestedFieldsAreFilteredInPlace()
+    {
+        $input = [
+            'person' => ['name' => ' Test ', 'codes' => [' test_code ', 'other']],
+            'other.name' => ' literal ',
+        ];
+
+        $result = $this->gump->filter($input, [
+            'person.name' => 'trim',
+            'person.codes.0' => ['trim', 'upper_case'],
+            'person.missing' => 'trim',
+            'person.name.first' => 'trim',
+            'other.name' => 'trim',
+        ]);
+
+        $this->assertSame([
+            'person' => ['name' => 'Test', 'codes' => ['TEST_CODE', 'other']],
+            'other.name' => 'literal',
+        ], $result);
+    }
+
     public function testWhenApplyingFilterToUnknownFieldContinuesWithNextField()
     {
         $result = $this->gump->filter([
